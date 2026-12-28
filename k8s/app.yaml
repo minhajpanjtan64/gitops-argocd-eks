@@ -28,7 +28,7 @@ metadata:
   name: node-app
   namespace: gitops-demo
 spec:
-  replicas: 2
+  replicas: 3
   selector:
     matchLabels:
       app: node-app
