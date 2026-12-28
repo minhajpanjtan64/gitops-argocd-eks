@@ -1,0 +1,71 @@
+
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: gitops-demo
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: node-app-code
+  namespace: gitops-demo
+data:
+  server.js: |
+    const http = require('http');
+
+    const server = http.createServer((req, res) => {
+      res.writeHead(200, { 'Content-Type': 'text/html' });
+      res.end('<h1>Hello from Node.js on AWS EKS!</h1><p>Deployed using Argo CD GitOps.</p>');
+    });
+
+    server.listen(3000, '0.0.0.0', () => {
+      console.log('Node.js app running on port 3000');
+    });
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: node-app
+  namespace: gitops-demo
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: node-app
+  template:
+    metadata:
+      labels:
+        app: node-app
+    spec:
+      containers:
+        - name: node-app
+          image: node:20-alpine
+          command: ["node", "/app/server.js"]
+          ports:
+            - containerPort: 3000
+          volumeMounts:
+            - name: app-code
+              mountPath: /app
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 3000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+      volumes:
+        - name: app-code
+          configMap:
+            name: node-app-code
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: node-app
+  namespace: gitops-demo
+spec:
+  selector:
+    app: node-app
+  ports:
+    - port: 80
+      targetPort: 3000
+  type: ClusterIP
