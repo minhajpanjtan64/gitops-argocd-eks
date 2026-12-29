@@ -1,0 +1,20 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: node-app-2
+  namespace: github-demo-2
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: node-app-2
+  template:
+    metadata:
+      labels:
+        app: node-app-2
+    spec:
+      containers:
+        - name: node-app
+          image: nginx:latest
+          ports:
+            - containerPort: 80
