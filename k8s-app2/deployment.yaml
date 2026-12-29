@@ -4,7 +4,7 @@ metadata:
   name: node-app-2
   namespace: github-demo-2
 spec:
-  replicas: 2
+  replicas: 4
   selector:
     matchLabels:
       app: node-app-2
